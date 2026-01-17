@@ -4,9 +4,10 @@ $user = "root";
 $pass = "";
 $db   = "rumahsakit";
 
-$koneksi = mysqli_connect($host, $user, $pass, $db);
+$con = mysqli_connect($host, $user, $pass, $db);
 
-if (!$koneksi) {
-    die("Koneksi gagal: " . mysqli_connect_error());
+if (mysqli_connect_errno()) {
+    echo "Gagal koneksi: " . mysqli_connect_error();
+    exit();
 }
 ?>

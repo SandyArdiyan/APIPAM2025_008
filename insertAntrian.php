@@ -1,27 +1,27 @@
 <?php
-header("Content-Type: application/json");
-include 'koneksi.php';
+header('Content-Type: application/json');
+include('koneksi.php');
 
-// Menerima data JSON dari Android
-$input = file_get_contents('php://input');
-$data = json_decode($input, true);
+// Tangkap input JSON
+$inputJSON = file_get_contents('php://input');
+$input = json_decode($inputJSON, TRUE);
 
-if(isset($data['namaPasien']) && isset($data['noRekamMedis'])) {
-    $nama = $data['namaPasien'];
-    $norm = $data['noRekamMedis'];
-    $alamat = $data['alamat'];
-    $poli = $data['poli'];
-    $tanggal = $data['tanggal'];
+// Ambil data sesuai nama variabel di Antrian.kt
+$namaPasien = $input['namaPasien'];
+$noRekamMedis = $input['noRekamMedis'];
+$alamat = $input['alamat'];
+$poli = $input['poli'];
+$tanggal = $input['tanggal'];
+$dokter = isset($input['dokter']) ? $input['dokter'] : NULL;
+$status = isset($input['status']) ? $input['status'] : 'Menunggu';
 
-    $query = "INSERT INTO antrian (nama_pasien, no_rekam_medis, alamat, poli, tanggal) 
-              VALUES ('$nama', '$norm', '$alamat', '$poli', '$tanggal')";
+$query = "INSERT INTO antrian (namaPasien, noRekamMedis, alamat, poli, tanggal, dokter, status) 
+          VALUES ('$namaPasien', '$noRekamMedis', '$alamat', '$poli', '$tanggal', '$dokter', '$status')";
 
-    if(mysqli_query($koneksi, $query)){
-        echo json_encode(array("message" => "Berhasil disimpan"));
-    } else {
-        echo json_encode(array("message" => "Gagal menyimpan"));
-    }
+if (mysqli_query($con, $query)) {
+    echo json_encode(["status" => "sukses"]);
 } else {
-    echo json_encode(array("message" => "Data tidak lengkap"));
+    echo json_encode(["status" => "gagal", "pesan" => mysqli_error($con)]);
 }
+mysqli_close($con);
 ?>
